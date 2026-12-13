@@ -105,7 +105,7 @@ int run(const std::vector<std::string> & args, FILE * out) {
         return 2;
     }
     const std::vector<std::string> rest(args.begin() + 2, args.end());
-    if (asks_for_help(rest)) {
+    if (asks_for_help(*command, rest)) {
         std::fputs(command_help(*command, out).c_str(), out);
         return 0;
     }

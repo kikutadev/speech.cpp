@@ -29,6 +29,23 @@ bool option_of_flag(const std::string & name, speech_option & option) {
     return false;
 }
 
+/** Finds a request option accepted by the command, including a task prefix. */
+bool request_option_of_flag(const Command & command, const std::string & name, speech_option & option,
+                            std::optional<speech_task> & task) {
+    if (command.request_options && option_of_flag(name, option)) return true;
+    if (command.task_options) {
+        const size_t dot = name.find('.');
+        for (speech_task t : {SPEECH_TASK_SYNTHESIS, SPEECH_TASK_RECOGNITION, SPEECH_TASK_DETECTION, SPEECH_TASK_DIARIZATION, SPEECH_TASK_ENHANCEMENT}) {
+            if (dot != std::string::npos && name.compare(0, dot, std::string("--") + task_prefix(t)) == 0 &&
+                option_of_flag("--" + name.substr(dot + 1), option)) {
+                task = t;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 /** "; did you mean --voice?" where `name` is a slip of one of the subcommand's flags, or "". */
 std::string meant(const Command & command, const std::string & name) {
     std::vector<std::string> flags = {"--help"};
@@ -121,17 +138,7 @@ CommandLine parse_command_line(const Command & command, const std::vector<std::s
         speech_option option;
         const Flag * flag = find_flag(command, name);
         std::optional<speech_task> task;
-        bool request_option = !flag && command.request_options && option_of_flag(name, option);
-        if (!flag && !request_option && command.task_options) {
-            const size_t dot = name.find('.');
-            for (speech_task t : {SPEECH_TASK_SYNTHESIS, SPEECH_TASK_RECOGNITION, SPEECH_TASK_DETECTION, SPEECH_TASK_DIARIZATION, SPEECH_TASK_ENHANCEMENT}) {
-                if (dot != std::string::npos && name.compare(0, dot, std::string("--") + task_prefix(t)) == 0 &&
-                    option_of_flag("--" + name.substr(dot + 1), option)) {
-                    task = t;
-                    request_option = true;
-                }
-            }
-        }
+        const bool request_option = !flag && request_option_of_flag(command, name, option, task);
         if (!flag && !request_option) throw UsageError("speech " + command.name + " has no flag " + name + meant(command, name));
         // A boolean option is true alone and takes true or false only after "=", so that the argument after it stays
         // an argument.
@@ -178,10 +185,19 @@ CommandLine parse_command_line(const Command & command, const std::vector<std::s
     return line;
 }
 
-bool asks_for_help(const std::vector<std::string> & args) {
-    for (const std::string & a : args) {
+bool asks_for_help(const Command & command, const std::vector<std::string> & args) {
+    for (size_t i = 0; i < args.size(); i++) {
+        const std::string & a = args[i];
         if (a == "--") return false;
         if (a == "--help" || a == "-h") return true;
+        if (a.size() < 2 || a[0] != '-' || (a.compare(0, 2, "--") == 0 && a.find('=') != std::string::npos)) continue;
+        if (const Flag * flag = find_flag(command, a)) {
+            if (!flag->value.empty()) i++;
+            continue;
+        }
+        speech_option option;
+        std::optional<speech_task> task;
+        if (request_option_of_flag(command, a, option, task) && speech_option_type(option) != SPEECH_TYPE_BOOL) i++;
     }
     return false;
 }
