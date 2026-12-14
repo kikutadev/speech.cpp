@@ -15,7 +15,10 @@ export function readWav(buffer, name = 'the audio') {
   if (buffer.byteLength < 12 || tag(0) !== 'RIFF' || tag(8) !== 'WAVE') throw new Error(`${name} is not a WAVE file`);
   let format = 0, bits = 0, channels = 0, sampleRate = 0, data = -1, dataSize = 0;
   for (let at = 12; at + 8 <= buffer.byteLength;) {
-    const size = view.getUint32(at + 4, true);
+    let size = view.getUint32(at + 4, true);
+    if (size === 0xffffffff && view.getUint32(4, true) === 0xffffffff && tag(at) === 'data') {
+      size = buffer.byteLength - at - 8;
+    }
     if (at + 8 + size > buffer.byteLength) throw new Error(`${name} ends inside a chunk`);
     if (tag(at) === 'fmt ' && size >= 16) {
       format = view.getUint16(at + 8, true);
