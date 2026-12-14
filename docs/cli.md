@@ -273,7 +273,9 @@ speech vad MODEL [options] AUDIO.wav...
 - `--split DIR` also writes each region as a 16-bit mono WAVE file at the file's rate into DIR, which it makes if
   needed: `meeting-1.wav`, `meeting-2.wav` and so on, zero-padded to the digits of the last number so that they sort in
   order (`meeting-01.wav` where there are ten or more). Files of one name in different folders are refused, since their
-  regions would take the same names, and so is a region file that would overwrite a file given.
+  regions would take the same names. A region that would overwrite an input file or another region written in the
+  same run is refused, including names that the output filesystem treats as equivalent. Regions already written
+  remain in DIR.
 - stderr reports the load time and, for each file, its seconds of audio, the time to its regions, the RTFx and the
   number of regions.
 

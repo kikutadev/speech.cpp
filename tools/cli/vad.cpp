@@ -99,6 +99,7 @@ int run_vad(const CommandLine & line, FILE * out) {
         if (error) throw Failure(speech_status_name(SPEECH_ERROR_IO), "", "cannot make the folder " + *split + " for --split: " + error.message());
     }
 
+    std::vector<fs::path> written;
     double audio_total = 0, busy = 0;
     for (size_t i = 1; i < line.args.size(); i++) {
         const std::string & path = line.args[i];
@@ -138,8 +139,15 @@ int run_vad(const CommandLine & line, FILE * out) {
                                          ", a file given; give --split a folder that holds none of them");
                     }
                 }
+                for (const fs::path & previous : written) {
+                    std::error_code same;
+                    if (fs::equivalent(to, previous, same)) {
+                        throw UsageError("--split would write " + to.u8string() + " over another region from this run; split the files into folders of their own");
+                    }
+                }
                 const auto [first, last] = region_samples(regions[k], rate, samples.size());
                 write_region(to, samples.data() + first, last - first, rate);
+                written.push_back(to);
             }
         }
         std::string json = "{\"file\":" + json_string(path) + ",\"regions\":[";
