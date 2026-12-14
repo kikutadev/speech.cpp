@@ -314,8 +314,9 @@ speech enhance MODEL -o FILE|DIR|- [options] AUDIO.wav...|-
   reverberation and other degradations, and writes it as a 16-bit mono WAVE at the rate it was enhanced at: the file's
   own, or `--bwe`'s. It reads the files as `speech asr` does.
 - One file goes to the file `-o` names, or to stdout with `-o -`. Several go to the folder `-o` names, made if needed,
-  each under its own name with `.wav`. Two inputs of one name, and an output that is one of the inputs, are refused
-  before anything is written. A run that fails removes the file it was writing.
+  each under its own name with `.wav`. Two inputs of one name, existing output paths that refer to the same file,
+  and an output that is one of the inputs are refused before anything is written. A run that fails removes the file
+  it was writing.
 - The WAVE is written as the audio comes. The model takes the audio in chunks of `--chunk-size-in-seconds` (5 s for
   `re-use`) that start every `--hop-length-portion` of a chunk (0.5), and each part of the audio is final once the chunk
   after it is done. A chunk at least as long as a file enhances it whole.
