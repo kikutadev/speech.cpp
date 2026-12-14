@@ -505,6 +505,9 @@ add_executable(resample-check checks/common/resample-check.cpp)
 target_include_directories(resample-check PRIVATE checks)
 target_link_libraries(resample-check PRIVATE speechcommon)
 
+add_executable(wav-check checks/common/wav-check.cpp)
+target_link_libraries(wav-check PRIVATE speechcommon)
+
 add_executable(unicode-check checks/common/unicode-check.cpp)
 target_link_libraries(unicode-check PRIVATE speechcommon)
 

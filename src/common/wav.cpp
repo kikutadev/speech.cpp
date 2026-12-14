@@ -56,7 +56,11 @@ Wav parse_wav(const std::string & file, const std::string & path) {
     size_t data_size = 0;
     for (size_t at = 12; at + 8 <= size_of_file;) {
         const uint8_t * chunk = bytes + at;
-        const size_t size = u32(chunk + 4);
+        size_t size = u32(chunk + 4);
+        // A WAVE streamed to a pipe uses unknown RIFF and data sizes; its PCM runs to EOF.
+        if (size == UINT32_MAX && u32(bytes + 4) == UINT32_MAX && std::memcmp(chunk, "data", 4) == 0) {
+            size = size_of_file - at - 8;
+        }
         if (at + 8 + size > size_of_file) throw Error(Fault::File, path + " ends inside a chunk");
         if (std::memcmp(chunk, "fmt ", 4) == 0 && size >= 16) {
             format = u16(chunk + 8);
