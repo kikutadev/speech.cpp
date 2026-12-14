@@ -56,7 +56,7 @@ void WavWriter::write(const float * s, size_t n) {
     pcm_.resize(n);
     for (size_t i = 0; i < n; i++) pcm_[i] = (int16_t) std::lround(std::max(-1.0f, std::min(1.0f, s[i])) * 32767.0f);
     put(pcm_.data(), n * sizeof(int16_t));
-    std::fflush(file_);
+    if (std::fflush(file_) != 0) throw io_failure("cannot write the WAVE file; check the space left on its disk");
     bytes_ += n * sizeof(int16_t);
 }
 
