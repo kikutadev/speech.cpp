@@ -152,6 +152,11 @@ int main(int argc, char ** argv) {
     }
     terminal::setup(out);
     const int status = run(utf8_args(argc, argv), out);
-    std::fflush(out);
+    // A subcommand may already have flushed its output and encountered a
+    // write error. Check the stream's error indicator as well as this flush.
+    if (std::fflush(out) != 0 || std::ferror(out)) {
+        report(Failure(speech_status_name(SPEECH_ERROR_IO), "", "cannot write stdout"));
+        return 1;
+    }
     return status;
 }
