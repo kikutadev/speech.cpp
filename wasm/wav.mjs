@@ -36,7 +36,11 @@ export function readWav(buffer, name = 'the audio') {
     throw new Error(`${name} is neither 16-, 24- or 32-bit PCM nor 32-bit float WAVE (format ${format}, ${bits} bits)`);
   }
   const width = bits / 8;
-  const frames = Math.floor(Math.floor(dataSize / width) / channels);
+  const frameSize = width * channels;
+  if (dataSize % frameSize !== 0) {
+    throw new Error(`${name} has an incomplete audio frame; write the recording again from its source`);
+  }
+  const frames = dataSize / frameSize;
   const sample = (i) => {
     const at = data + i * width;
     if (ieee) {

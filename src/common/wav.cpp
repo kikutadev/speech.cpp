@@ -77,7 +77,11 @@ Wav parse_wav(const std::string & file, const std::string & path) {
         throw Error(Fault::File, path + " is neither 16-, 24- or 32-bit PCM nor 32-bit float WAVE (format " +
                                  std::to_string(format) + ", " + std::to_string(bits) + " bits)");
     }
-    const size_t width = bits / 8, n = data_size / width;
+    const size_t width = bits / 8;
+    if (data_size % (width * wav.channels) != 0) {
+        throw Error(Fault::File, path + " has an incomplete audio frame; write the recording again from its source");
+    }
+    const size_t n = data_size / width;
     wav.samples.resize(n);
     for (size_t i = 0; i < n; i++) {
         const uint8_t * p = data + i * width;
@@ -96,7 +100,6 @@ Wav parse_wav(const std::string & file, const std::string & path) {
             wav.samples[i] = (float) ((double) (int32_t) u32(p) / 2147483648.0);
         }
     }
-    wav.samples.resize(n / wav.channels * wav.channels);
     return wav;
 }
 
