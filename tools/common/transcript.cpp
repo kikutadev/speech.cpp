@@ -132,9 +132,10 @@ void append_part(Transcript & whole, const Transcript & part, double offset) {
     whole.text += space + part.text;
     if (whole.untimed) return;
     for (const auto & [items, into] : {std::make_pair(&part.segments, &whole.segments), std::make_pair(&part.tokens, &whole.tokens)}) {
-        for (size_t i = 0; i < items->size(); i++) {
-            const Timed & t = (*items)[i];
-            into->push_back({t.start + offset, t.end + offset, (i == 0 ? space : "") + t.text, t.speaker});
+        std::string prefix = space;
+        for (const Timed & t : *items) {
+            into->push_back({t.start + offset, t.end + offset, t.text.empty() ? t.text : prefix + t.text, t.speaker});
+            if (!t.text.empty()) prefix.clear();
         }
     }
 }

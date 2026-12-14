@@ -508,6 +508,10 @@ target_link_libraries(resample-check PRIVATE speechcommon)
 add_executable(unicode-check checks/common/unicode-check.cpp)
 target_link_libraries(unicode-check PRIVATE speechcommon)
 
+add_executable(transcript-check checks/tools/transcript-check.cpp tools/common/transcript.cpp)
+target_include_directories(transcript-check PRIVATE tools/common)
+target_link_libraries(transcript-check PRIVATE speech-static)
+
 add_executable(cpu-quota-check checks/common/cpu-quota-check.cpp)
 target_link_libraries(cpu-quota-check PRIVATE speechcommon)
 

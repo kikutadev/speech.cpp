@@ -51,7 +51,7 @@ std::vector<Timed> words_of(const std::vector<Timed> & tokens);
 /**
  * Appends a part of the audio that begins `offset` seconds into it: its text after the text so far, with a space
  * between them unless either side is written without spaces or already has one; its segments and tokens moved by the
- * offset, the space, where one is added, beginning the first of each; its languages after the others, a run of the same
+ * offset, the space, where one is added, beginning the first nonempty text of each; its languages after the others, a run of the same
  * language counted once, as qwen-asr merges the languages of its parts; and model_limit as the stop when the part
  * stopped there. A part without times makes the whole without them, for the first such part's reason.
  */
