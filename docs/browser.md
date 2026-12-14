@@ -13,7 +13,7 @@ is in the release's `SHA256SUMS`, or you [build it](#build-it):
 | `libspeech.js`, `libspeech.wasm` | the library: the C API compiled to WebAssembly, an ES module for a Worker, on one thread |
 | `libspeech-threads.js`, `libspeech-threads.wasm` | the same library with threads, for a page that is cross-origin isolated |
 | `speech.mjs` | the module a Worker imports to load a model and run requests |
-| `wav.mjs` | reads a WAVE file into samples as `speech` reads it |
+| `wav.mjs` | reads a WAVE file into samples as `speech` reads it and rejects audio data ending in a partial frame |
 | `index.html`, `page.mjs`, `worker.mjs` | a page that finds the regions of speech in a WAVE file you choose |
 | `serve.py` | serves the folder on 127.0.0.1 with the headers the build with threads needs |
 | `speech.h` | the C API, which the library exports function for function |

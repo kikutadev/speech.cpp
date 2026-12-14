@@ -165,7 +165,7 @@ A transcription request is a `multipart/form-data` form, as OpenAI's API takes i
 
 | Member | Meaning |
 |---|---|
-| `file` | the audio, required: a WAV file, 16-, 24- or 32-bit PCM or 32-bit float at any rate, its channels averaged and resampled to the model's rate. Any other file is refused with a 400 (`param` `file`); convert it first (`ffmpeg -i in.mp3 out.wav`) |
+| `file` | the audio, required: a WAV file, 16-, 24- or 32-bit PCM or 32-bit float at any rate, its channels averaged and resampled to the model's rate. A file with a partial audio frame or an unsupported format is refused with a 400 (`param` `file`). Convert other formats with `ffmpeg -i in.mp3 out.wav` |
 | `model` | the recognition model's `id`, or left out |
 | `language` | a tag of one of the model's languages, or `auto` (the default) |
 | `prompt` | what the model is told of the audio before it hears it, for a model that takes it (Qwen3-ASR, Nemotron 3.5 Transcribe) |

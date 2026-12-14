@@ -149,7 +149,8 @@ speech asr MODEL [options] AUDIO.wav...|-|--live
 ```
 
 - Recognizes each WAVE file in the order given: 16-, 24- or 32-bit PCM or 32-bit float at any rate, with its channels
-  averaged and resampled to the model's rate. Convert other formats first: `ffmpeg -i in.mp3 out.wav`.
+  averaged and resampled to the model's rate. A file whose audio data ends in a partial frame is rejected.
+  Convert other formats first with `ffmpeg -i in.mp3 out.wav`.
 - `text` writes one line per file. With `--timestamps` it writes one line per segment instead,
   `FILE<TAB>START<TAB>END<TAB>TEXT`, with the times in seconds and three decimals. With `--speakers`, for a model that
   tells who speaks (Nemotron 3.5 Transcribe), the line is `FILE<TAB>START<TAB>END<TAB>SPEAKER<TAB>TEXT`, where `SPEAKER`
