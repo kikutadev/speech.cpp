@@ -66,4 +66,42 @@ with tempfile.TemporaryDirectory(dir=".") as tmp:
     kept = protected.read_bytes()
     run(a, protected, code=2)
     assert protected.read_bytes() == kept
+    # A pre-existing output that is not an input may still be replaced by an ordinary rerun.
+    clear()
+    for name in original:
+        (out / name).write_bytes(b"old output")
+    run(a)
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == original
+    # The output path must protect an input regardless of the input's position.
+    clear()
+    protected = out / next(iter(original))
+    shutil.copyfile(audio, protected)
+    kept = protected.read_bytes()
+    run(protected, a, code=2)
+    assert protected.read_bytes() == kept
+    clear()
+    # Compare every output of a multi-region, multi-input run with standalone runs.
+    multi = one / "Meeting.wav"
+    with wave.open(str(multi), "wb") as w:
+        w.setparams(params)
+        w.writeframes(pcm + bytes(2 * params.framerate * params.sampwidth * params.nchannels) + pcm)
+    multi_alias = two / "meeting.wav"
+    shutil.copyfile(multi, multi_alias)
+    rows = run(multi)
+    assert len(rows[0]["regions"]) >= 2
+    multi_original = {p.name: p.read_bytes() for p in out.iterdir()}
+    clear()
+    run(multi, multi_alias, code=2 if insensitive else 0)
+    for name, data in multi_original.items():
+        assert (out / name).read_bytes() == data
+    assert len(list(out.iterdir())) == len(multi_original) * (1 if insensitive else 2)
+    clear()
+    other = two / "Separate.wav"
+    shutil.copyfile(multi, other)
+    run(other)
+    other_original = {p.name: p.read_bytes() for p in out.iterdir()}
+    clear()
+    rows = run(multi, other)
+    assert [r["file"] for r in rows] == [str(multi.resolve()), str(other.resolve())] or [r["file"] for r in rows] == [str(multi), str(other)]
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == {**multi_original, **other_original}
     print("VAD split regression passed")
