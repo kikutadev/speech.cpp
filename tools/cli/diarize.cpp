@@ -32,11 +32,16 @@ int run_diarize(const CommandLine & line, FILE * out) {
 
     // RTTM names a recording by an id without spaces, the file's name without its folder and extension.
     if (format == "rttm") {
+        std::set<std::string> ids;
         for (size_t i = 1; i < line.args.size(); i++) {
             const std::string id = std::filesystem::u8path(line.args[i]).stem().u8string();
             if (id.empty() || std::any_of(id.begin(), id.end(), [](char c) { return std::isspace((unsigned char) c); })) {
                 throw UsageError("--format rttm names each recording by its file's name, and " + line.args[i] +
                                  "'s holds a space or is empty; rename the file, or write text or json");
+            }
+            if (!ids.insert(id).second) {
+                throw UsageError("--format rttm has duplicate recording id \"" + id + "\" for " + line.args[i] +
+                                 "; use files with distinct names, or write text or json");
             }
         }
     }
@@ -117,7 +122,7 @@ Command diarize_command() {
         "with a diarization model and writes each speaker's segments to stdout in the order given, in order of their\n"
         "starts: with --format text one line per segment, FILE<TAB>START<TAB>END<TAB>SPEAKER, times in seconds; with\n"
         "--format json one object per file, {\"file\", \"segments\": [{\"start\", \"end\", \"speaker\"}]}; with --format\n"
-        "rttm one RTTM line per segment, the file's name without its extension as its id. A speaker is the model's number\n"
+        "rttm one RTTM line per segment, the file's name without its extension as its id. IDs must be distinct. A speaker is the model's number\n"
         "for a voice, from 0 in the order the voices first speak in the file; segments of two speakers overlap where they\n"
         "speak at once. The model hears each file in the chunks of --streaming-mode, offline (27.2 s) unless given, or of\n"
         "--chunk-len and the other settings of NeMo's streaming; --onset, --offset, --pad-onset, --pad-offset,\n"
