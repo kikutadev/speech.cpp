@@ -295,7 +295,7 @@ speech diarize MODEL [options] AUDIO.wav...
   without speech writes no line.
 - `json` writes `{"file":…,"segments":[{"start":…,"end":…,"speaker":…}]}` for each file.
 - `rttm` writes `SPEAKER <id> 1 <start> <duration> <NA> <NA> speaker_<n> <NA> <NA>` for each segment, which DER scorers
-  read. The id is the file's name without its folder and extension; a file whose name holds a space is refused.
+  read. The id is the file's name without its folder and extension; IDs with spaces or duplicate IDs in one invocation are refused.
 - stderr reports the load time and, for each file, its seconds of audio, the time to its segments, the RTFx, and the
   number of segments and speakers.
 
