@@ -119,7 +119,7 @@ private:
 CommandLine parse_command_line(const Command & command, const std::vector<std::string> & args);
 
 /** Whether `args` asks for the subcommand's help with --help or -h before any "--". */
-bool asks_for_help(const std::vector<std::string> & args);
+bool asks_for_help(const Command & command, const std::vector<std::string> & args);
 
 /**
  * The subcommand's --help: its usage, what it does, its flags and, where it takes them, the request options, colored
