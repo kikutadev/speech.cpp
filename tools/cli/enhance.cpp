@@ -107,7 +107,15 @@ std::vector<std::string> destinations(const std::vector<std::string> & inputs, c
     }
     // An output that is an input given would replace it before it is read; equivalent() also sees the same file under
     // another case or through a link.
-    for (const std::string & to : out) {
+    for (size_t i = 0; i < out.size(); i++) {
+        const std::string & to = out[i];
+        for (size_t j = 0; j < i; j++) {
+            std::error_code same;
+            if (fs::equivalent(fs::u8path(to), fs::u8path(out[j]), same)) {
+                throw UsageError("-o would write " + to + " and " + out[j] +
+                                 " to the same file; give -o a folder with distinct output files");
+            }
+        }
         for (const std::string & input : inputs) {
             std::error_code same;
             if (to != "-" && fs::equivalent(fs::u8path(to), fs::u8path(input), same)) {
